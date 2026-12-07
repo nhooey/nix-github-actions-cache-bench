@@ -134,10 +134,8 @@ After each run, read its metrics row (`$OUT/metrics.tsv`) and, if anything looks
 ## 9. Write up the results
 
 1. Make `results/<date>-<name>/` (the lane's `OUT`). It holds `runs.tsv` and `metrics.tsv`. Don't commit the raw logs; say where they are.
-2. Mark flakes in `runs.tsv`'s `notes`, then regenerate:
-   `bench metrics --runs results/<…>/runs.tsv --logs logs --offline --all > results/<…>/metrics.tsv`
-3. Score each workload, with Cachix's size from app.cachix.org after its last salt:
-   `bench score results/<…>/metrics.tsv --footprint cachix=<bytes>`
+2. Mark flakes in `runs.tsv`'s `notes`, then regenerate: `bench metrics --runs results/<…>/runs.tsv --logs logs --offline --all > results/<…>/metrics.tsv`
+3. Score each workload, with Cachix's size from app.cachix.org after its last salt: `bench score results/<…>/metrics.tsv --footprint cachix=<bytes>`
 4. Write `RESULTS.md`, in short lists:
    - what ran: repos, the fixture commit, dates;
    - one table per workload: cold, warm, S1, outputs' class, cache size, verdict;
