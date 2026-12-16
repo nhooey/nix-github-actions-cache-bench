@@ -1,4 +1,4 @@
-# Rendered by scripts/render.py from workflows/template.yml and
+# Rendered by `bench render` (`cache_bench.render`) from workflows/template.yml and
 # workflows/backends/@BACKEND@.yml. Edit those, not this file.
 name: bench
 run-name: "@BACKEND@ ${{ inputs.workload }} ${{ inputs.trial }}"

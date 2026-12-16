@@ -1,7 +1,7 @@
 # nix build links
 result
 result-*
-# rendered per-backend repos (scripts/render.py --out)
+# rendered per-backend repos (bench render --out)
 /build/
 # raw run logs fetched by the scripts (large)
 /logs/
@@ -11,8 +11,9 @@ result-*
 /.agents/skills/*
 !/.agents/skills/*.preferences.md
 /.claude/skills/
-# Python bytecode from running scripts/ and tests/
+# Python bytecode and pytest cache from running src/ and tests/
 __pycache__/
+/.pytest_cache/
 
 /.direnv/
 /.envrc.local

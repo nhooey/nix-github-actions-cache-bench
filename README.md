@@ -52,20 +52,22 @@ Median no-cache job: 22.3 min.
 
 ## Layout
 
-- `flake.nix`: the dev shell, with `gh`, `python3`, the `bench` command and the project's skills. Enter it with `nix develop`; `menu` lists its commands.
-- `skills-devshell/`: the sub-flake that gives the dev shell its skills: skillspkgs' `nix-tooling` combination, plus `python-hygiene-functional-style` for the Python scripts and `nix-clojure` for the fixture's clj-nix babashka.
+- `flake.nix` and `dev/`: the flake and its `dev` partition, providing the dev shell (`gh`, `python3`, `pytest`, and the `bench` command), unit-test check, and `treefmt` formatter. Enter the dev shell with `nix develop`; `menu` lists its commands.
+- `.agents/skills.yaml`: declares the project's AI skills (`nix-tooling` family plus `python-hygiene-functional-style`), reconciled via `agent-skills-nix`.
+- `pyproject.toml`: PyPA package metadata and `pytest` configuration for `cache_bench`.
 - `fixtures/`: the workload flake (`flake.nix`, `flake.lock`, `knobs.nix`) and its `salt` file.
 - `workflows/template.yml` and `workflows/backends/<backend>.yml`: the bench job and each backend's cache steps.
-- `scripts/bench.py`: the `bench` command, with `--help` on each of its commands:
+- `src/cache_bench/`: the Python package implementing `bench` (`bench.py`, with `--help` on each command) and the pure-Python commands:
   - `bench render`: renders one repo tree per backend into `build/` (`render.py`);
-  - `bench publish`: commits and, with `--push`, pushes the rendered trees; it never creates repos (`publish.sh`);
-  - `bench lane`: runs one repo's trial sequence (`lane.sh`);
-  - `bench salt`: commits a new salt (`salt.sh`);
-  - `bench purge`: empties a repo's GitHub cache, keeping the installer entry (`purge.sh`);
   - `bench metrics`: one TSV row per run (`metrics.py`);
   - `bench score`: the gates and the expected-time score; `--provisional` ranks backends whose gates are still `?` as if they passed (`score.py`);
   - `bench tests`: the unit tests.
-- `tests/`: unit tests for `scripts/`, run by `nix flake check` or `bench tests`.
+- `scripts/`: shell helpers invoked by `bench`:
+  - `bench publish`: commits and, with `--push`, pushes the rendered trees; it never creates repos (`publish.sh`);
+  - `bench lane`: runs one repo's trial sequence (`lane.sh`);
+  - `bench salt`: commits a new salt (`salt.sh`);
+  - `bench purge`: empties a repo's GitHub cache, keeping the installer entry (`purge.sh`).
+- `tests/`: unit tests for `cache_bench`, run by `nix flake check` (`pytest`) or `bench tests`.
 - `results/<date>-<name>/`: `runs.tsv`, `metrics.tsv` and `RESULTS.md` per round.
 - `AGENTS.md`: the runbook for rerunning the bench; `CLAUDE.md` imports it.
 - `.agents/skills/*.preferences.md`: this repository's answers to its skills' preference questions.

@@ -1,13 +1,8 @@
-"""render.py: snippet sections and splicing them into the template."""
+"""cache_bench.render: snippet sections and splicing them into the template."""
 
-import pathlib
-import sys
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-
-import render  # noqa: E402
+from cache_bench import render
 
 TEMPLATE = """name: @BACKEND@
 on:

@@ -1,14 +1,10 @@
-"""metrics.py: log parsing, step timing, runs.tsv formats and the TSV row."""
+"""cache_bench.metrics: log parsing, step timing, runs.tsv formats and the TSV row."""
 
 import pathlib
-import sys
 import tempfile
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-
-import metrics  # noqa: E402
+from cache_bench import metrics
 
 SHA = "0123456789abcdef0123456789abcdef01234567"
 
