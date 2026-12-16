@@ -1,14 +1,13 @@
-"""score.py: trial kinds, the four gates, E(h) and the choices."""
+"""cache_bench.score: trial kinds, the four gates, E(h) and the choices."""
 
 import pathlib
 import subprocess
 import sys
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+from cache_bench import score
 
-import score  # noqa: E402
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def run(trial, job_s="", **kw):
@@ -316,13 +315,18 @@ class Results(unittest.TestCase):
         p = subprocess.run(
             [
                 sys.executable,
-                str(ROOT / "scripts" / "score.py"),
+                "-m",
+                "cache_bench.score",
                 str(self.METRICS),
                 *args,
             ],
             capture_output=True,
             text=True,
             check=True,
+            env={
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "PYTHONPATH": str(ROOT / "src"),
+            },
         )
         return p.stdout
 
@@ -341,13 +345,18 @@ class Results(unittest.TestCase):
         p = subprocess.run(
             [
                 sys.executable,
-                str(ROOT / "scripts" / "score.py"),
+                "-m",
+                "cache_bench.score",
                 str(self.METRICS),
                 "--footprint",
                 "cna",
             ],
             capture_output=True,
             text=True,
+            env={
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "PYTHONPATH": str(ROOT / "src"),
+            },
         )
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("bad --footprint", p.stderr)

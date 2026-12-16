@@ -1,4 +1,4 @@
-"""bench.py: argument parsing, the plan for each shell-backed command, and
+"""cache_bench.bench: argument parsing, the plan for each shell-backed command, and
 dispatch to the Python modules."""
 
 import pathlib
@@ -7,11 +7,9 @@ import sys
 import tempfile
 import unittest
 
+from cache_bench import bench
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-
-import bench  # noqa: E402
-
 SCRIPTS = ROOT / "scripts"
 
 
@@ -21,10 +19,13 @@ def plan(*argv, default_dirs=()):
 
 def bench_cli(*argv):
     return subprocess.run(
-        [sys.executable, str(SCRIPTS / "bench.py"), *argv],
+        [sys.executable, "-m", "cache_bench.bench", *argv],
         capture_output=True,
         text=True,
-        env={"PYTHONDONTWRITEBYTECODE": "1"},
+        env={
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPATH": str(ROOT / "src"),
+        },
     )
 
 

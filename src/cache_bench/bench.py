@@ -16,20 +16,21 @@ Commands:
 
 Exit status: 0 on success, 1 on failure, 2 on bad usage.
 
-render, metrics and score are the Python modules beside this file; lane,
-publish, salt and purge run the shell scripts beside it with the options
+render, metrics and score are the Python modules in cache_bench; lane,
+publish, salt and purge run the shell scripts in scripts/ with the options
 given here. Python standard library only.
 """
 
 import argparse
+import importlib
 import os
 import pathlib
 import subprocess
 import sys
 from typing import NamedTuple
 
-SCRIPTS = pathlib.Path(__file__).resolve().parent
-ROOT = SCRIPTS.parent
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / "scripts"
 
 # Commands handled by a Python module's own main(argv, prog), so their
 # --help is the module's.
@@ -215,13 +216,22 @@ def plan(a, default_dirs=()):
         argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
         if a.verbose:
             argv.append("-v")
-        return Invocation(argv, {"PYTHONDONTWRITEBYTECODE": "1"}, ROOT)
+        src = str(ROOT / "src")
+        pythonpath = os.environ.get("PYTHONPATH")
+        env = {
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPATH": f"{src}:{pythonpath}" if pythonpath else src,
+        }
+        return Invocation(argv, env, ROOT)
     raise ValueError(f"no plan for command {a.command!r}")
 
 
 def run_module(name, argv):
-    """Run scripts/<name>.py's main with `argv`; it exits on error."""
-    module = __import__(name)
+    """Run cache_bench.<name>'s main with `argv`; it exits on error."""
+    src = str(ROOT / "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    module = importlib.import_module(f"cache_bench.{name}")
     module.main(argv, prog=f"bench {name}")
     return 0
 
@@ -229,7 +239,6 @@ def run_module(name, argv):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] in MODULE_COMMANDS:
-        sys.path.insert(0, str(SCRIPTS))
         return run_module(argv[0], argv[1:])
     ap = build_parser()
     a = ap.parse_args(argv)

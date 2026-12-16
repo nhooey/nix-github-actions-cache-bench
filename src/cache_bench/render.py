@@ -22,7 +22,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / "workflows" / "template.yml"
 BACKENDS = ROOT / "workflows" / "backends"
 FIXTURES = ROOT / "fixtures"

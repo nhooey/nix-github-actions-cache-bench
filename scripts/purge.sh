@@ -11,8 +11,8 @@
 # only kept entries are left (deletes can lag behind the listing).
 set -uo pipefail
 die() {
-  echo "purge: $*" >&2
-  exit 1
+	echo "purge: $*" >&2
+	exit 1
 }
 
 R=${1:-}
@@ -22,41 +22,41 @@ only='.'
 keep='^determinatesystem-nix-installer'
 dry=0
 while [ $# -gt 0 ]; do
-  case $1 in
-  --only)
-    only=$2
-    shift 2
-    ;;
-  --keep)
-    keep=$2
-    shift 2
-    ;;
-  --dry-run)
-    dry=1
-    shift
-    ;;
-  *) die "unknown argument $1" ;;
-  esac
+	case $1 in
+	--only)
+		only=$2
+		shift 2
+		;;
+	--keep)
+		keep=$2
+		shift 2
+		;;
+	--dry-run)
+		dry=1
+		shift
+		;;
+	*) die "unknown argument $1" ;;
+	esac
 done
 command -v gh >/dev/null || die "gh not found"
 
 # Ids of entries to delete: match --only, not --keep
 targets() {
-  gh cache list -R "$R" --limit 10000 --json id,key \
-    --jq "[.[] | select((.key | test(\"$only\")) and (.key | test(\"$keep\") | not)) | .id] | .[]"
+	gh cache list -R "$R" --limit 10000 --json id,key \
+		--jq "[.[] | select((.key | test(\"$only\")) and (.key | test(\"$keep\") | not)) | .id] | .[]"
 }
 
 for pass in 1 2 3; do
-  ids=$(targets) || die "can't list caches of $R"
-  n=$(printf '%s' "$ids" | grep -c . || true)
-  [ "$n" -eq 0 ] && break
-  if [ "$dry" -eq 1 ]; then
-    echo "purge: would delete $n entries from $R"
-    exit 0
-  fi
-  echo "purge: pass $pass, deleting $n entries from $R"
-  # A failed delete (already gone, or a lagging listing) is retried next pass
-  printf '%s\n' "$ids" | xargs -P 8 -I{} gh cache delete {} -R "$R" >/dev/null 2>&1
+	ids=$(targets) || die "can't list caches of $R"
+	n=$(printf '%s' "$ids" | grep -c . || true)
+	[ "$n" -eq 0 ] && break
+	if [ "$dry" -eq 1 ]; then
+		echo "purge: would delete $n entries from $R"
+		exit 0
+	fi
+	echo "purge: pass $pass, deleting $n entries from $R"
+	# A failed delete (already gone, or a lagging listing) is retried next pass
+	printf '%s\n' "$ids" | xargs -P 8 -I{} gh cache delete {} -R "$R" >/dev/null 2>&1
 done
 
 left=$(targets | grep -c . || true)
